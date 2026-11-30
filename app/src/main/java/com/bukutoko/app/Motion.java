@@ -146,7 +146,9 @@ public class Motion {
         int sy = sv.getScrollY();
         for (int i = 0; i < content.getChildCount(); i++) {
             View c = content.getChildAt(i);
-            if (!on || vh <= 0 || c.getHeight() <= 0) {
+            // kartu yang lebih tinggi dari layar (riwayat panjang) tidak dimiringkan: miringnya
+            // membuat bagian bawah mengecil karena perspektif
+            if (!on || vh <= 0 || c.getHeight() <= 0 || c.getHeight() > vh * 0.75f) {
                 untilt(c);
                 continue;
             }

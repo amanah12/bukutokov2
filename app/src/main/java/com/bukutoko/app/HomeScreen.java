@@ -323,15 +323,14 @@ public class HomeScreen extends Screen {
             nl.leftMargin = ui.dp(10);
             nl.rightMargin = ui.dp(4);
             r.addView(nm, nl);
-            LinearLayout nr = ui.row(nm);
-            TextView name = ui.tv(nr, Store.str(x, "n"), 17);
-            name.setSingleLine(true);
-            name.setEllipsize(android.text.TextUtils.TruncateAt.END);
             if (s <= 3) {
-                int k = ui.kindOf(nr);
-                TextView tg = ui.tag(nr, s <= 0 ? "habis" : "menipis", ui.th.c2, 0xFF111111);
-                ui.mar(tg, 6, 0, 0, 0);
+                // label di atas nama, supaya nama panjang tidak menggencet labelnya
+                TextView tg = ui.tag(nm, s <= 0 ? "habis" : "menipis", ui.th.c2, 0xFF111111);
+                ui.mar(tg, 0, 0, 0, 3);
             }
+            TextView name = ui.tv(nm, Store.str(x, "n"), 17);
+            name.setMaxLines(2);
+            name.setEllipsize(android.text.TextUtils.TruncateAt.END);
             String sub = Store.rp(Store.num(x, "j")) + (Store.num(x, "b") != 0 ? " · modal " + Store.rp(Store.num(x, "b")) : "")
                     + (pop != null ? " · laku " + (pop.containsKey(id) ? pop.get(id) : 0) + "x" : "");
             TextView sm = ui.tv(nm, sub, 14);

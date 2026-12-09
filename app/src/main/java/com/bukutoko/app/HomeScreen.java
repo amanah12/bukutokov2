@@ -44,7 +44,7 @@ public class HomeScreen extends Screen {
         if (full) {
             curRow = null;
             Ui.Card c = ui.card(g, kind);
-            ui.mt(c, 12);
+            ui.mt(c, 14);
             return c;
         }
         if (curRow == null) {
@@ -53,7 +53,7 @@ public class HomeScreen extends Screen {
             curRow.setBaselineAligned(false);
             curRow.setClipChildren(false);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP);
-            lp.topMargin = ui.dp(12);
+            lp.topMargin = ui.dp(14);
             g.addView(curRow, lp);
         }
         boolean first = curRow.getChildCount() == 0;
@@ -80,7 +80,9 @@ public class HomeScreen extends Screen {
             int kind = i % 3 == 0 ? Ui.C1 : (i % 3 == 2 ? Ui.C2 : Ui.NORMAL);
             Ui.Card c = cell(g, kind, false);
             ui.small(c, Store.str(L, "nama"));
-            ui.tv(c, Store.rp(st.curSisa(id)), 22);
+            TextView sisa = ui.num(c, Store.rp(st.curSisa(id)), 26);
+            sisa.setSingleLine(true);
+            sisa.setEllipsize(android.text.TextUtils.TruncateAt.END);
             Ui.Btn b = ui.btn(c, "✎ Atur", Ui.W, v -> openLaci(id));
             b.padding(10, 6);
             ui.mt(b, 8);
@@ -88,7 +90,9 @@ public class HomeScreen extends Screen {
         }
         Ui.Card tc = cell(g, Ui.NORMAL, n % 2 == 0);
         ui.small(tc, "Tabungan 🔒");
-        ui.tv(tc, "Rp ******", 22);
+        TextView tab = ui.num(tc, "Rp ******", 26);
+        tab.setSingleLine(true);
+        tab.setEllipsize(android.text.TextUtils.TruncateAt.END);
         Ui.Btn tb = ui.btn(tc, "Masuk →", Ui.P, v -> a.show("tab"));
         tb.padding(10, 6);
         ui.mt(tb, 8);
@@ -108,11 +112,11 @@ public class HomeScreen extends Screen {
         ui.money(c1, Store.rp(iH), 19, 1);
         Ui.Card c2 = cell(g, Ui.C2, false);
         ui.small(c2, "Keluar hari ini");
-        ui.tv(c2, Store.rp(oH), 19);
+        ui.num(c2, Store.rp(oH), 19);
 
         Ui.Card c3 = cell(g, Ui.NORMAL, true);
         ui.small(c3, "Laba penjualan bulan ini");
-        ui.tv(c3, Store.rp(lb), 19);
+        ui.num(c3, Store.rp(lb), 19);
         Ui.Card c4 = cell(g, Ui.NORMAL, true);
         ui.small(c4, "Bon belum dibayar");
         ui.money(c4, Store.rp(st.bonTotal()), 19, -1);
@@ -149,7 +153,7 @@ public class HomeScreen extends Screen {
         ui.mt((View) chipsBox.getParent(), 8);
         listCard = null;
         Ui.Card lc = ui.card(into, Ui.NORMAL);
-        ui.mt(lc, 12);
+        ui.mt(lc, 14);
         listCard = lc;
         ui.note(into, "Tekan − saat barang terjual (uang masuk). Tekan + saat kulak, lalu isi jumlah dan total harga kulak hari itu.");
         fillChips();
@@ -267,6 +271,11 @@ public class HomeScreen extends Screen {
         });
         b.padding(12, 9);
         b.on(cat.equals(key));
+        // pil di semua tema kecuali tema kotak (sq), mengikuti pola dots di buildPager
+        if (!ui.th.sq && b.box != null) {
+            b.box.r = 99;
+            b.box.invalidateSelf();
+        }
         ui.mar(b, 0, 0, 6, 0);
         return b;
     }

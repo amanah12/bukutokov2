@@ -19,16 +19,15 @@ public class RekapScreen extends Screen {
     }
 
     private void legend(LinearLayout r, int color, String s) {
-        View sq = new View(a);
+        View dot = new View(a);
         Ui.Box b = new Ui.Box();
         b.dn = ui.dn;
         b.fill = color;
-        b.bw = 2;
-        b.border = ui.th.cardInk;
-        sq.setBackground(b);
+        b.r = 99;
+        dot.setBackground(b);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ui.dp(12), ui.dp(12));
         lp.rightMargin = ui.dp(6);
-        r.addView(sq, lp);
+        r.addView(dot, lp);
         android.widget.TextView t = ui.tv(r, s, 12);
         ui.mar(t, 0, 0, 16, 0);
     }
@@ -67,7 +66,7 @@ public class RekapScreen extends Screen {
         legend(lg, ui.th.c2, "Keluar");
 
         Ui.Card tc = ui.card(into, Ui.NORMAL, true);
-        ui.mt(tc, 14);
+        ui.mt(tc, 20);
         LinearLayout hs = ui.hscroll(tc, true);
         LinearLayout tbl = ui.col(hs);
         head(tbl, HEAD, W, RIGHT);
@@ -78,6 +77,7 @@ public class RekapScreen extends Screen {
             double[] m = B.get(ks.get(i));
             LinearLayout row = new LinearLayout(a);
             row.setOrientation(LinearLayout.HORIZONTAL);
+            if ((ks.size() - 1 - i) % 2 == 1) row.setBackgroundColor(Th.alpha(ui.th.ink, 0x08));
             tbl.addView(row, new LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP));
             tc(row, Store.bucketLabel(per, ks.get(i), true), W[0], false, 0);
             tc(row, Store.rp(m[0]), W[1], true, 1);

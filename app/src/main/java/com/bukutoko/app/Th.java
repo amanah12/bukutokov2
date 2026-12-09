@@ -10,7 +10,7 @@ import org.json.JSONObject;
 public class Th {
     public static final String[][] LIST = {
             {"classic", "Classic", "#ffd966", "#a8d5ba"},
-            {"soft", "Lembut", "#d4f26d", "#ffc9b3"},
+            {"soft", "Lembut", "#a8c3a0", "#e8a0a0"},
             {"sage", "Sage", "#b5cfa8", "#f2a06b"},
             {"ceria", "Ceria", "#ffa94d", "#d6c7ff"},
             {"imut", "Imut", "#ffadc9", "#d0bdfa"},
@@ -166,10 +166,11 @@ public class Th {
         t.inputInk = 0;
         switch (id) {
             case "soft":
-                t.bg = css("e8e2fa"); t.card = css("fff"); t.ink = css("1f2233"); t.mu = css("6b6f85"); t.bad = css("d9534f");
-                t.inClr = css("1a8a4a"); t.inputBg = css("f6f4fd"); t.wBg = css("f1eefc"); t.wBw = 0; t.wBorder = 0;
-                t.sep = css("1f22331a"); t.accent = css("7b5cf0");
-                soft(t, 22, css("1f223314"), 0, 4, css("3a2f8a1c"));
+                t.bg = css("fff9f2"); t.card = css("fff"); t.ink = css("3a3230"); t.mu = css("7a6f6a"); t.bad = css("d97b73");
+                t.inClr = css("2f7d4f"); t.inputBg = css("fbf6ee"); t.wBg = css("f5efe6"); t.wBw = 0; t.wBorder = 0;
+                t.sep = css("3a32301a"); t.accent = css("7b5cf0");
+                soft(t, 22, css("3a323014"), 0, 4, css("3a323014"));
+                t.inBorder = css("3a323026");
                 t.glowClr = new int[]{css("ffffffaa")}; t.glowX = new float[]{1}; t.glowY = new float[]{0}; t.glowR = new float[]{0.55f};
                 roundTabs(t, false);
                 break;

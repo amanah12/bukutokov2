@@ -22,7 +22,7 @@ public class KasScreen extends Screen {
     }
 
     private void tight(TextView t) {
-        ui.mar(t, 0, 0, 0, 3);
+        ui.mar(t, 0, 0, 0, 6);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class KasScreen extends Screen {
         tight(ui.label(c2, "Nominal"));
         final EditText nom = ui.input(c2, "0", Ui.INK_NUM);
 
-        ui.label(f, "Laci");
+        ui.mt(ui.label(f, "Laci"), 14);
         final Ui.Select laci = ui.select(f);
         List<String> ids = new ArrayList<>(), nms = new ArrayList<>();
         for (JSONObject L : Store.list(st.lacis())) {
@@ -54,12 +54,10 @@ public class KasScreen extends Screen {
         laci.options(nms.toArray(new String[0]), ids.toArray(new String[0])).set(selLaci);
         laci.onChange = () -> selLaci = laci.value();
 
-        ui.label(f, "Keterangan");
+        ui.mt(ui.label(f, "Keterangan"), 14);
         final EditText ket = ui.input(f, "mis. kulak telur, cilok", Ui.INK_TEXT);
 
-        Ui.Flow fl = ui.flow(f);
-        ui.mt(fl, 12);
-        ui.btn(fl, "Simpan", Ui.P, v -> {
+        Ui.Btn sv = ui.btn(f, "Simpan", Ui.P, v -> {
             long n = Ui.numOf(nom);
             if (n <= 0) {
                 ui.toast("Isi nominal");
@@ -71,7 +69,9 @@ public class KasScreen extends Screen {
             else st.addLog("Jajan: " + (k.isEmpty() ? "pribadi" : k), 0, n, 0, lc);
             a.refresh();
         });
-        Ui.Btn mb = ui.btn(fl, "Atur laci dan modal", Ui.W, v -> a.show("cfg"));
+        ui.mt(sv, 16);
+        Ui.Btn mb = ui.btn(f, "Atur laci dan modal", Ui.W, v -> a.show("cfg"));
+        ui.mt(mb, 8);
         mb.setLayoutParams(Ui.lpOf(mb));
 
         // ---- tabel catatan harian
@@ -101,6 +101,7 @@ public class KasScreen extends Screen {
             final String id = Store.str(e, "id");
             LinearLayout row = new LinearLayout(a);
             row.setOrientation(LinearLayout.HORIZONTAL);
+            if ((rows.size() - 1 - k) % 2 == 1) row.setBackgroundColor(Th.alpha(ui.th.ink, 0x08));
             tbl.addView(row, new LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP));
             double i = Store.num(e, "i"), o = Store.num(e, "o");
             tc(row, Store.dm(Store.str(e, "d")), W[0], false, 0);

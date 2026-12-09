@@ -76,21 +76,24 @@ public abstract class Screen {
         return t;
     }
 
-    /** Baris judul tabel berlatar warna utama. */
+    /** Baris judul tabel berlatar aksen sangat muda + teks gelap, garis pemisah tipis di bawahnya. */
     protected LinearLayout head(LinearLayout tbl, String[] names, float[] widths, boolean[] right) {
         LinearLayout hr = new LinearLayout(a);
         hr.setOrientation(LinearLayout.HORIZONTAL);
         Ui.Box b = new Ui.Box();
         b.dn = ui.dn;
-        b.fill = ui.th.c1;
+        b.fill = Th.alpha(ui.th.c1, 0x22);
         hr.setBackground(b);
         tbl.addView(hr, new LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP));
         for (int i = 0; i < names.length; i++) {
             TextView t = ui.tv(hr, names[i], 13);
-            t.setTextColor(0xFF111111);
+            t.setTextColor(ui.th.dark ? ui.th.cardInk : 0xFF111111);
             t.setAllCaps(ui.th.caps);
             styleCell(t, widths[i], right[i]);
         }
+        View dv = new View(a);
+        dv.setBackgroundColor(ui.th.sep);
+        tbl.addView(dv, new LinearLayout.LayoutParams(Ui.MATCH, ui.dp(1)));
         return hr;
     }
 }

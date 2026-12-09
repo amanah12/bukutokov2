@@ -13,7 +13,6 @@ import android.graphics.Shader;
 import android.view.Gravity;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.Interpolator;
-import android.view.animation.OvershootInterpolator;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -60,7 +59,7 @@ public class LiquidBar extends LinearLayout {
             t.setGravity(Gravity.CENTER);
             t.setSingleLine(true);
             t.setPadding(Math.round(2 * dn), Math.round(12 * dn), Math.round(2 * dn), Math.round(12 * dn));
-            t.setTextColor(th.cardInk);
+            t.setTextColor(a(th.cardInk, 0x99));
             t.setOnClickListener(v -> pick.on(k));
             addView(t, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
             tabs[i] = t;
@@ -78,7 +77,7 @@ public class LiquidBar extends LinearLayout {
     /** Pilih tab i (-1 = tidak ada, mis. di layar turunan). */
     public void select(int i, boolean animate) {
         sel = i;
-        for (int k = 0; k < tabs.length; k++) tabs[k].setTextColor(k == i ? onInk() : th.cardInk);
+        for (int k = 0; k < tabs.length; k++) tabs[k].setTextColor(k == i ? onInk() : a(th.cardInk, 0x99));
         if (aA != null) aA.cancel();
         if (i < 0) {
             fadeTo(0f, animate);
@@ -99,17 +98,17 @@ public class LiquidBar extends LinearLayout {
         }
         boolean right = tl > iL;
         Interpolator slow = new DecelerateInterpolator(1.4f);
-        Interpolator fast = new OvershootInterpolator(1.5f);
+        Interpolator fast = new DecelerateInterpolator(1.0f);
         cancelEdges();
         aL = ValueAnimator.ofFloat(iL, tl);
-        aL.setDuration(right ? 440 : 270);
+        aL.setDuration(350);
         aL.setInterpolator(right ? slow : fast);
         aL.addUpdateListener(v -> {
             iL = (Float) v.getAnimatedValue();
             invalidate();
         });
         aR = ValueAnimator.ofFloat(iR, tr);
-        aR.setDuration(right ? 270 : 440);
+        aR.setDuration(350);
         aR.setInterpolator(right ? fast : slow);
         aR.addUpdateListener(v -> {
             iR = (Float) v.getAnimatedValue();

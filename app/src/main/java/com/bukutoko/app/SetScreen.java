@@ -1,5 +1,6 @@
 package com.bukutoko.app;
 
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.view.Gravity;
@@ -65,7 +66,34 @@ public class SetScreen extends Screen {
         ui.mt(fl, 8);
         String cur = a.th.id;
         for (final String[] th : Th.LIST) {
-            Ui.Btn b = ui.btn(fl, th[1], Ui.W, v -> {
+            final boolean sel = th[0].equals(cur);
+            LinearLayout it = new LinearLayout(a);
+            it.setOrientation(LinearLayout.VERTICAL);
+            it.setGravity(Gravity.CENTER_HORIZONTAL);
+            View sw = new View(a);
+            Ui.Box bx = new Ui.Box();
+            bx.dn = ui.dn;
+            bx.grad = true;
+            bx.g1 = Th.css(th[2]);
+            bx.g2 = Th.css(th[3]);
+            bx.r = 22;
+            bx.bw = sel ? 2.5f : 1;
+            bx.border = sel ? a.th.ink : a.th.sep;
+            sw.setBackground(bx);
+            LinearLayout.LayoutParams swLp = new LinearLayout.LayoutParams(ui.dp(44), ui.dp(44));
+            swLp.gravity = Gravity.CENTER_HORIZONTAL;
+            it.addView(sw, swLp);
+            TextView nm = new TextView(a);
+            nm.setText(th[1]);
+            nm.setTextSize(12);
+            nm.setTextColor(ui.th.cardInk);
+            nm.setTypeface(ui.th.font);
+            nm.setGravity(Gravity.CENTER);
+            nm.setMaxLines(2);
+            LinearLayout.LayoutParams nmLp = new LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP);
+            nmLp.topMargin = ui.dp(4);
+            it.addView(nm, nmLp);
+            it.setOnClickListener(v -> {
                 Store.put(set, "tema", th[0]);
                 if (!th[0].equals("diy")) {
                     Store.put(set, "c1", th[2]);
@@ -74,8 +102,7 @@ public class SetScreen extends Screen {
                 st.save();
                 a.restyle();
             });
-            b.padding(12, 9);
-            b.on(th[0].equals(cur));
+            fl.addView(it, new LinearLayout.LayoutParams(ui.dp(68), Ui.WRAP));
         }
         ui.mt(ui.note(t, "Memilih tema juga mengganti warna. Warna masih bisa diubah lagi di bawah."), 8);
 
@@ -136,6 +163,7 @@ public class SetScreen extends Screen {
             fcb.setTextColor(ui.th.cardInk);
             fcb.setTypeface(ui.th.font);
             fcb.setTextSize(14);
+            fcb.setButtonTintList(ColorStateList.valueOf(ui.th.accent));
             fcb.setChecked(a.fxOn(key));
             fcb.setOnCheckedChangeListener((v, on) -> {
                 Store.put(fxc, key, on);
@@ -227,6 +255,7 @@ public class SetScreen extends Screen {
         qc.setTextColor(ui.th.cardInk);
         qc.setTypeface(ui.th.font);
         qc.setTextSize(14);
+        qc.setButtonTintList(ColorStateList.valueOf(ui.th.accent));
         qc.setChecked(set.optBoolean("qrisStruk", false));
         qc.setOnCheckedChangeListener((cb, on) -> {
             Store.put(set, "qrisStruk", on);
@@ -413,6 +442,8 @@ public class SetScreen extends Screen {
             SeekBar sb = new SeekBar(a);
             sb.setMax(255);
             sb.setProgress(rgb[i]);
+            sb.setProgressTintList(ColorStateList.valueOf(a.th.accent));
+            sb.setThumbTintList(ColorStateList.valueOf(a.th.accent));
             sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override
                 public void onProgressChanged(SeekBar s, int p, boolean u) {

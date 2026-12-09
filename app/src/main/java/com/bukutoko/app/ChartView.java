@@ -98,6 +98,7 @@ public class ChartView extends View {
             }
         } else {
             float bw = Math.min(22f, gw / 2f - 2f);
+            float br = Math.min(bw / 2f, 8f);
             for (int j = 0; j < sl; j++) {
                 for (int f = 0; f < 2; f++) {
                     double v = f == 0 ? ins[j] : outs[j];
@@ -107,11 +108,11 @@ public class ChartView extends View {
                     float hh = Math.max(h, v > 0 ? 2f : 0f);
                     p.setStyle(Paint.Style.FILL);
                     p.setColor(f == 0 ? c1 : c2);
-                    cv.drawRect(x, y, x + bw, y + hh, p);
+                    cv.drawRoundRect(x, y, x + bw, y + hh, br, br, p);
                     p.setStyle(Paint.Style.STROKE);
                     p.setStrokeWidth(2f);
                     p.setColor(ink);
-                    cv.drawRect(x, y, x + bw, y + hh, p);
+                    cv.drawRoundRect(x, y, x + bw, y + hh, br, br, p);
                 }
             }
         }

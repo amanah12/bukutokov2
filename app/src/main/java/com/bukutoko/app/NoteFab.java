@@ -41,7 +41,7 @@ public class NoteFab {
         fab.setScaleX(0f);
         fab.setScaleY(0f);
         fab.animate().scaleX(1f).scaleY(1f).setStartDelay(500).setDuration(420)
-                .setInterpolator(new android.view.animation.OvershootInterpolator(2.4f)).start();
+                .setInterpolator(new android.view.animation.OvershootInterpolator(1.7f)).start();
 
         final float[] st = new float[4];
         final int slop = ViewConfiguration.get(a).getScaledTouchSlop();

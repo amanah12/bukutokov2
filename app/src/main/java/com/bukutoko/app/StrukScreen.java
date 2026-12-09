@@ -1,8 +1,10 @@
 package com.bukutoko.app;
 
 import android.graphics.Bitmap;
+import android.graphics.Outline;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -158,6 +160,8 @@ public class StrukScreen extends Screen {
         // ---- PPOB
         cPpob = ui.card(into, Ui.NORMAL);
         ui.mt(cPpob, 14);
+        ui.h2(cPpob, "PPOB");
+        ui.mt(ui.sep(cPpob), 8);
         acP = new Ac(cPpob, "ppob");
         ui.label(cPpob, "Jenis");
         pJ = ui.select(cPpob);
@@ -171,6 +175,8 @@ public class StrukScreen extends Screen {
         // ---- e-wallet
         cEw = ui.card(into, Ui.NORMAL);
         ui.mt(cEw, 14);
+        ui.h2(cEw, "E-wallet");
+        ui.mt(ui.sep(cEw), 8);
         acE = new Ac(cEw, "E-wallet");
         ui.label(cEw, "Layanan");
         eL = ui.select(cEw);
@@ -179,12 +185,14 @@ public class StrukScreen extends Screen {
         eK = field(cEw, "Nama pemilik (opsional)", "", Ui.INK_NAME);
         eV = field(cEw, "Nominal (Rp)", "0", Ui.INK_NUM);
         eA = field(cEw, "Biaya admin (Rp)", "0", Ui.INK_NUM);
-        eT = ui.tv(cEw, "Total: Rp 0", 20);
+        eT = ui.num(cEw, "Total: Rp 0", 20);
         ui.mt(eT, 12);
 
         // ---- transfer
         cTf = ui.card(into, Ui.NORMAL);
         ui.mt(cTf, 14);
+        ui.h2(cTf, "Transfer bank");
+        ui.mt(ui.sep(cTf), 8);
         acT = new Ac(cTf, "Transfer bank");
         tB = field(cTf, "Bank tujuan", "mis. BCA, BRI, Mandiri", Ui.INK_TEXT);
         tN = field(cTf, "Nomor rekening", "", Ui.INK_NUM);
@@ -192,7 +200,7 @@ public class StrukScreen extends Screen {
         tV = field(cTf, "Nominal (Rp)", "0", Ui.INK_NUM);
         tA = field(cTf, "Biaya admin (Rp)", "0", Ui.INK_NUM);
         tM = field(cTf, "Berita / keterangan (opsional)", "", Ui.INK_TEXT);
-        tT = ui.tv(cTf, "Total: Rp 0", 20);
+        tT = ui.num(cTf, "Total: Rp 0", 20);
         ui.mt(tT, 12);
         Runnable bk = () -> {
             eT.setText("Total: " + Store.rp(Ui.numOf(eV) + Ui.numOf(eA)));
@@ -206,6 +214,8 @@ public class StrukScreen extends Screen {
         // ---- riwayat
         cRiw = ui.card(into, Ui.NORMAL);
         ui.mt(cRiw, 14);
+        ui.h2(cRiw, "Riwayat struk");
+        ui.mt(ui.sep(cRiw), 8);
         rwQ = ui.input(cRiw, "Cari riwayat (nama, nomor, jenis)...", Ui.INK_TEXT);
         Ui.watch(rwQ, this::fillHist);
         rwList = ui.col(cRiw);
@@ -214,6 +224,8 @@ public class StrukScreen extends Screen {
         // ---- nota
         cNota = ui.card(into, Ui.NORMAL);
         ui.mt(cNota, 14);
+        ui.h2(cNota, "Nota belanja");
+        ui.mt(ui.sep(cNota), 8);
         ui.mar(ui.label(cNota, "Nama pembeli (opsional)"), 0, 0, 0, 3);
         nB = ui.input(cNota, "", Ui.INK_NAME);
         ui.label(cNota, "Cari barang");
@@ -247,7 +259,7 @@ public class StrukScreen extends Screen {
             nl.add(new NRow());
             fillNota();
         });
-        nTot = ui.tv(cNota, "Total: Rp 0", 20);
+        nTot = ui.num(cNota, "Total: Rp 0", 20);
         ui.mt(nTot, 12);
         nBy = field(cNota, "Uang dibayar (opsional)", "0", Ui.INK_NUM);
         Ui.watch(nQ, this::fillNs);
@@ -255,6 +267,8 @@ public class StrukScreen extends Screen {
         // ---- bagian umum
         cMake = ui.card(into, Ui.NORMAL);
         ui.mt(cMake, 14);
+        ui.h2(cMake, "Buat struk");
+        ui.mt(ui.sep(cMake), 8);
         stKas = new CheckBox(a);
         stKas.setText("Catat ke Buku Kas (nota: stok barang ikut berkurang)");
         stKas.setTextColor(ui.th.cardInk);
@@ -685,12 +699,20 @@ public class StrukScreen extends Screen {
         iv.setImageBitmap(bm);
         iv.setAdjustViewBounds(true);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        final float pr = ui.dp(ui.th.cardR);
+        iv.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), pr);
+            }
+        });
+        iv.setClipToOutline(true);
         ms.addView(iv, new android.view.ViewGroup.LayoutParams(Ui.MATCH, Ui.WRAP));
 
         Ui.Flow f = ui.flow(b);
         ui.mt(f, 12);
         ui.btn(f, "Simpan gambar", Ui.P, v -> Sys.saveImage(a, bm, fn));
-        ui.btn(f, "Bagikan", Ui.W, v -> Sys.shareImage(a, bm, fn));
+        ui.btn(f, "Bagikan", Ui.P, v -> Sys.shareImage(a, bm, fn));
         ui.btn(f, "Cetak", Ui.W, v -> Sys.print(a, bm, fn, paperMm()));
         ui.btn(f, "Salin teks", Ui.W, v -> Sys.copy(a, text, "Teks disalin. Tempel di WhatsApp atau pesan."));
         ui.btn(f, "WhatsApp (teks)", Ui.W, v -> Sys.whatsapp(a, text));

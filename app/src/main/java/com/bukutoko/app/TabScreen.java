@@ -27,7 +27,7 @@ public class TabScreen extends Screen {
         Ui.Card top = ui.card(into, Ui.C1);
         ui.mt(top, 14);
         ui.small(top, "Jumlah tabungan");
-        ui.tv(top, Store.rp(st.tabSal()), 32);
+        ui.num(top, Store.rp(st.tabSal()), 32);
         Ui.Btn ed = ui.btn(top, "✎ Ubah jumlah", Ui.W, v -> openEdit());
         ed.padding(10, 6);
         ui.mt(ed, 8);

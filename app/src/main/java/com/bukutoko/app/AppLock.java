@@ -3,6 +3,7 @@ package com.bukutoko.app;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.ColorDrawable;
@@ -148,13 +149,13 @@ public class AppLock {
 
     private static TextView key(MainActivity a, String s, View.OnClickListener l) {
         Th th = a.ui.th;
-        TextView t = label(a, s, 26, th.ink);
+        TextView t = label(a, s, 28, th.ink);
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
         g.setStroke(a.ui.dp(2), th.mu);
-        g.setColor(0);
+        g.setColor(Th.alpha(th.c1, 0x14));
         t.setBackground(g);
-        int sz = a.ui.dp(70), m = a.ui.dp(7);
+        int sz = a.ui.dp(72), m = a.ui.dp(8);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(sz, sz);
         lp.setMargins(m, m, m, m);
         t.setLayoutParams(lp);
@@ -255,6 +256,10 @@ public class AppLock {
                     TextView kv;
                     if (k.equals("B")) {
                         kv = useBio ? key(a, "\uD83D\uDC46", v -> bio(a, success)) : key(a, "", null);
+                        if (useBio) {
+                            kv.setTextSize(22);
+                            kv.setTextColor(th.mu);
+                        }
                     } else if (k.equals("D")) {
                         kv = key(a, "\u232B", v -> {
                             if (pin.length() > 0) pin.setLength(pin.length() - 1);
@@ -287,7 +292,7 @@ public class AppLock {
             });
             root.addView(pv, new LinearLayout.LayoutParams(a.ui.dp(280), a.ui.dp(280)));
             if (useBio) {
-                TextView bb = label(a, "\uD83D\uDC46 Pakai sidik jari", 16, th.ink);
+                TextView bb = label(a, "\uD83D\uDC46 Pakai sidik jari", 16, th.mu);
                 bb.setPadding(0, a.ui.dp(16), 0, a.ui.dp(8));
                 bb.setOnClickListener(v -> bio(a, success));
                 root.addView(bb);
@@ -501,6 +506,7 @@ public class AppLock {
         cb.setTextColor(ui.th.cardInk);
         cb.setTypeface(ui.th.font);
         cb.setTextSize(14);
+        cb.setButtonTintList(ColorStateList.valueOf(ui.th.accent));
         c.addView(cb, new LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
         final CheckBox.OnCheckedChangeListener cbl = (v, on) -> setBio(a, on);
 

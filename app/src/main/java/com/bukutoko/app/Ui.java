@@ -17,6 +17,7 @@ import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.text.InputType;
@@ -1100,9 +1101,16 @@ public class Ui {
         TextView t = new TextView(c);
         t.setText(s);
         t.setTextSize(sp);
-        t.setTypeface(th.font);
+        t.setTypeface(Typeface.create(th.font, Typeface.NORMAL));
         p.addView(t, defLp(p));
         t.setTextColor(th.inkOf(kindOf(t)));
+        return t;
+    }
+
+    /** Angka/judul penting: seperti tv() tapi tetap bold dengan family font tema. */
+    public TextView num(ViewGroup p, CharSequence s, float sp) {
+        TextView t = tv(p, s, sp);
+        t.setTypeface(th.font);
         return t;
     }
 
@@ -1114,6 +1122,7 @@ public class Ui {
 
     public TextView small(ViewGroup p, CharSequence s) {
         TextView t = tv(p, s, 13);
+        t.setLineSpacing(0, 1.15f);
         t.setAllCaps(th.caps);
         t.setTextColor(th.mutedOf(kindOf(t)));
         return t;
@@ -1121,12 +1130,14 @@ public class Ui {
 
     public TextView note(ViewGroup p, CharSequence s) {
         TextView t = tv(p, s, 14);
+        t.setLineSpacing(0, 1.15f);
         t.setTextColor(th.mutedOf(kindOf(t)));
         return t;
     }
 
     public TextView h2(ViewGroup p, CharSequence s) {
         TextView t = tv(p, s, 15);
+        t.setTypeface(th.font);
         t.setAllCaps(th.caps);
         return t;
     }
@@ -1141,6 +1152,7 @@ public class Ui {
 
     public TextView money(ViewGroup p, CharSequence s, float sp, int mode) {
         TextView t = tv(p, s, sp);
+        t.setTypeface(th.font);
         int k = kindOf(t);
         if (mode > 0) t.setTextColor(th.inOf(k));
         if (mode < 0) t.setTextColor(th.outOf(k));
@@ -1202,7 +1214,7 @@ public class Ui {
             this.style = style;
             setGravity(Gravity.CENTER);
             setTypeface(th.font);
-            setTextSize(14);
+            setTextSize(15);
             setAllCaps(th.caps);
             setClickable(true);
             setIncludeFontPadding(false);
@@ -1296,10 +1308,10 @@ public class Ui {
                 animate().cancel();
                 if (pr) {
                     performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
-                    animate().scaleX(0.95f).scaleY(0.95f).alpha(0.88f).setDuration(90).start();
+                    animate().scaleX(0.97f).scaleY(0.97f).alpha(0.88f).setDuration(90).start();
                 } else {
                     animate().scaleX(1f).scaleY(1f).alpha(isEnabled() ? 1f : 0.4f).setDuration(280)
-                            .setInterpolator(new android.view.animation.OvershootInterpolator(2.4f)).start();
+                            .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
                 }
             }
         }

@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 public class Roll {
     public static boolean enabled = true;
 
-    private static final long TICK_MS = 45L;
+    private static final long TICK_MS = 55L;
     private static final long FIRST_LOCK_MS = 240L;  // digit pertama berhenti setelah ini
     private static final long SPREAD_MS = 640L;      // sisa digit berhenti merata dalam rentang ini
     private static final long MAX_STEP_MS = 110L;

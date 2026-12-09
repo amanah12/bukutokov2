@@ -4,7 +4,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
-import android.view.animation.PathInterpolator;
+import android.view.animation.DecelerateInterpolator;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -60,8 +60,8 @@ public class Motion {
     private void play(View v, long delay) {
         v.animate().cancel();
         v.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-                .setStartDelay(delay).setDuration(560)
-                .setInterpolator(new PathInterpolator(0.16f, 1f, 0.3f, 1f)).start();
+                .setStartDelay(delay).setDuration(320)
+                .setInterpolator(new DecelerateInterpolator()).start();
     }
 
     // ------------------------------------------------------------------ muncul satu per satu
@@ -101,7 +101,7 @@ public class Motion {
             if (c.getVisibility() == View.GONE) continue;
             hide(c);
             if (topIn(c) < vb) {
-                play(c, 40L + 65L * Math.min(k, 9));
+                play(c, 40L + 40L * Math.min(k, 9));
                 k++;
             } else pending.add(c);
         }
@@ -120,7 +120,7 @@ public class Motion {
                 continue;
             }
             if (topIn(v) < vb) {
-                play(v, 70L * Math.min(k, 6));
+                play(v, 40L * Math.min(k, 6));
                 k++;
                 it.remove();
             }

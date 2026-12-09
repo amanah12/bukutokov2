@@ -112,8 +112,8 @@ public class MainActivity extends Activity {
     /** Bangun ulang kerangka (dipanggil saat tema/warna berubah). */
     public void buildAll() {
         JSONObject s = st.set();
-        if (!Th.valid(Store.str(s, "tema"))) { // tema lama (buku/neon/dll) -> Classic
-            String[] d = Th.def("classic");
+        if (!Th.valid(Store.str(s, "tema"))) { // tema lama (buku/neon/dll) / belum ada -> Lembut
+            String[] d = Th.def("soft");
             Store.put(s, "tema", d[0]);
             Store.put(s, "c1", d[2]);
             Store.put(s, "c2", d[3]);
@@ -308,7 +308,7 @@ public class MainActivity extends Activity {
         tl.leftMargin = ui.dp(10);
         r.addView(t, tl);
         String nm = Store.str(st.set(), "name");
-        TextView n = ui.tv(t, nm.isEmpty() ? "Toko Saya" : nm, 19);
+        TextView n = ui.num(t, nm.isEmpty() ? "Toko Saya" : nm, 19);
         n.setAllCaps(th.caps);
         n.setSingleLine(true);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -515,7 +515,7 @@ public class MainActivity extends Activity {
         col.addView(lg, new LinearLayout.LayoutParams(ui.dp(96) + Math.round(lb.ex()), ui.dp(96) + Math.round(lb.ey())));
 
         String nm = Store.str(st.set(), "name");
-        final TextView n = ui.tv(col, nm.isEmpty() ? "Toko Saya" : nm, 26);
+        final TextView n = ui.num(col, nm.isEmpty() ? "Toko Saya" : nm, 26);
         n.setAllCaps(th.caps);
         n.setTextColor(th.ink);
         n.setGravity(Gravity.CENTER);

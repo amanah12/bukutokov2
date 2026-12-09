@@ -28,7 +28,7 @@ public class BonScreen extends Screen {
     public void build(LinearLayout into) {
         Ui.Card tc = ui.card(into, Ui.C2);
         ui.small(tc, "Total bon belum dibayar");
-        ui.tv(tc, Store.rp(st.bonTotal()), 19);
+        ui.num(tc, Store.rp(st.bonTotal()), 24);
 
         LinearLayout hr = ui.row(into);
         ui.mar(hr, 0, 20, 0, 8);
@@ -52,12 +52,12 @@ public class BonScreen extends Screen {
             final String id = Store.str(c, "id");
             double s = st.saldo(c);
             LinearLayout r = ui.row(lc);
-            r.setPadding(0, ui.dp(10), 0, ui.dp(10));
+            r.setPadding(0, ui.dp(12), 0, ui.dp(12));
             r.setOnClickListener(v -> openBon(id));
             LinearLayout nm = ui.col(r);
             ui.wt(nm, 1);
             if (s > 0) {
-                TextView tg = ui.tag(nm, "BELUM LUNAS", ui.th.bad, 0xFFFFFFFF);
+                TextView tg = ui.tag(nm, "BELUM LUNAS", Th.alpha(ui.th.bad, 0x33), ui.th.bad);
                 ui.mar(tg, 0, 0, 0, 3);
             }
             ui.tv(nm, Store.str(c, "nama"), 17);
@@ -75,7 +75,7 @@ public class BonScreen extends Screen {
             TextView lt = ui.tv(r, s > 0 ? android.text.TextUtils.join(", ", lcs) : "-", 13);
             ui.size(lt, 90, -2);
             lt.setGravity(Gravity.END);
-            ui.tv(r, Store.rp(Math.max(s, 0)), 17);
+            ui.num(r, Store.rp(Math.max(s, 0)), 17);
         }
     }
 
@@ -127,7 +127,7 @@ public class BonScreen extends Screen {
         Ui.Card sc = ui.card(b, Ui.C2);
         ui.mt(sc, 12);
         ui.small(sc, "Sisa bon");
-        final TextView sisa = ui.tv(sc, "", 19);
+        final TextView sisa = ui.num(sc, "", 19);
 
         MaxScroll ms = new MaxScroll(a, Math.round(screenH() * 0.3f));
         b.addView(ms, new LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
@@ -306,11 +306,11 @@ public class BonScreen extends Screen {
         ui.mar(add, 8, 0, 0, 0);
         final LinearLayout rows = ui.col(b);
         ui.mt(rows, 12);
-        final TextView tot = ui.tv(b, "Total: Rp 0", 18);
+        final TextView tot = ui.num(b, "Total: Rp 0", 18);
         ui.mt(tot, 10);
         ui.label(b, "Dibayar sekarang (Rp, kosongkan kalau bon semua)");
         final EditText pay = ui.input(b, "0", Ui.INK_NUM);
-        final TextView sisa = ui.tv(b, "Jadi bon: Rp 0", 17);
+        final TextView sisa = ui.num(b, "Jadi bon: Rp 0", 17);
         ui.mt(sisa, 8);
 
         final Runnable calc = () -> {

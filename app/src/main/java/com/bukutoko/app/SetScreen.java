@@ -83,16 +83,16 @@ public class SetScreen extends Screen {
             LinearLayout.LayoutParams swLp = new LinearLayout.LayoutParams(ui.dp(44), ui.dp(44));
             swLp.gravity = Gravity.CENTER_HORIZONTAL;
             it.addView(sw, swLp);
-            TextView nm = new TextView(a);
-            nm.setText(th[1]);
-            nm.setTextSize(12);
-            nm.setTextColor(ui.th.cardInk);
-            nm.setTypeface(ui.th.font);
-            nm.setGravity(Gravity.CENTER);
-            nm.setMaxLines(2);
+            TextView thNm = new TextView(a);
+            thNm.setText(th[1]);
+            thNm.setTextSize(12);
+            thNm.setTextColor(ui.th.cardInk);
+            thNm.setTypeface(ui.th.font);
+            thNm.setGravity(Gravity.CENTER);
+            thNm.setMaxLines(2);
             LinearLayout.LayoutParams nmLp = new LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP);
             nmLp.topMargin = ui.dp(4);
-            it.addView(nm, nmLp);
+            it.addView(thNm, nmLp);
             it.setOnClickListener(v -> {
                 Store.put(set, "tema", th[0]);
                 if (!th[0].equals("diy")) {

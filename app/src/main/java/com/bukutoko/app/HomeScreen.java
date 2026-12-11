@@ -264,25 +264,35 @@ public class HomeScreen extends Screen {
         ui.mt(b, 12);
     }
 
-    /** {masuk, keluar, laba} pada tanggal d. lc == null: semua laci. */
+    /**
+     * {masuk, keluar, laba penjualan, laba kulak} pada tanggal d. lc == null: semua laci.
+     * Laba kulak = perkiraan keuntungan stok yang dikulak hari itu:
+     * jumlah kulak x harga jual sekarang - total harga kulak. Belum tentu sudah terjual.
+     */
     private double[] sums(String lc, String d) {
-        double[] m = new double[3];
+        double[] m = new double[4];
         for (JSONObject e : Store.list(st.log())) {
             if (!Store.str(e, "d").equals(d)) continue;
             if (lc != null && !st.lcE(e).equals(lc)) continue;
             m[0] += Store.num(e, "i");
             m[1] += Store.num(e, "o");
             m[2] += Store.num(e, "l");
+            double q = Store.num(e, "q"), o = Store.num(e, "o");
+            String it = Store.str(e, "it");
+            if (q > 0 && o > 0 && !it.isEmpty()) {
+                JSONObject x = st.item(it);
+                if (x != null) m[3] += q * Store.num(x, "j") - o;
+            }
         }
         return m;
     }
 
-    private void rincianRow(LinearLayout b, String k, double v, int mode) {
+    private TextView rincianRow(LinearLayout b, String k, double v, int mode) {
         LinearLayout r = ui.row(b);
         ui.mt(r, 8);
         TextView a1 = ui.tv(r, k, 17);
         ui.wt(a1, 1);
-        ui.money(r, Store.rp(v), 17, mode);
+        return ui.money(r, Store.rp(v), 17, mode);
     }
 
     private void openRincian(String lc, String nama) {
@@ -312,36 +322,60 @@ public class HomeScreen extends Screen {
         double[] m = sums(lc, Store.today());
         rincianRow(b, "Masuk", m[0], 1);
         rincianRow(b, "Keluar", m[1], -1);
-        rincianRow(b, "Laba / keuntungan", m[2], m[2] < 0 ? -1 : 1);
-        ui.mt(ui.note(b, "Laba = keuntungan dari penjualan lewat tombol − di stok."), 10);
+        final String[] dari = {"kulak".equals(Store.str(st.set(), "labaDari")) ? "kulak" : "jual"};
+        ui.label(b, "Laba dari");
+        // pilihan laba dibuat sebelum baris laba, tapi diisi setelah barisnya ada
+        LinearLayout segBox = ui.col(b);
+        double lb0 = dari[0].equals("kulak") ? m[3] : m[2];
+        TextView labaTv = rincianRow(b, "Laba / keuntungan", lb0, lb0 < 0 ? -1 : 1);
+        TextView note = ui.note(b, "");
+        ui.mt(note, 10);
+        final Runnable updLaba = () -> {
+            boolean kulak = dari[0].equals("kulak");
+            double v = kulak ? m[3] : m[2];
+            labaTv.setText(Store.rp(v));
+            labaTv.setTextColor(v < 0 ? ui.th.outOf(ui.kindOf(labaTv)) : ui.th.inOf(ui.kindOf(labaTv)));
+            note.setText(kulak
+                    ? "Laba kulak = perkiraan keuntungan stok yang dikulak: jumlah x harga jual sekarang - total harga kulak. Belum tentu sudah terjual."
+                    : "Laba penjualan = keuntungan barang yang benar-benar terjual lewat tombol − di stok.");
+        };
+        updLaba.run();
 
         LinearLayout hist = ui.col(b);
         hist.setVisibility(View.GONE);
         ui.mt(hist, 12);
+        final Runnable fillHist = () -> {
+            hist.removeAllViews();
+            // maks. 7 hari: hari ini mundur sampai 6 hari lalu, tidak lebih
+            for (int k = 0; k < 7; k++) {
+                Calendar c = Calendar.getInstance();
+                c.add(Calendar.DAY_OF_MONTH, -k);
+                String dt = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(c.getTime());
+                double[] s = sums(lc, dt);
+                double lb = dari[0].equals("kulak") ? s[3] : s[2];
+                if (k > 0) ui.mt(ui.sep(hist), 8);
+                LinearLayout r = ui.row(hist);
+                ui.mt(r, 8);
+                String tgl = (k == 0 ? "Hari ini · " : k == 1 ? "Kemarin · " : "") + Store.dmy(dt);
+                TextView a1 = ui.tv(r, tgl, 15);
+                ui.wt(a1, 1);
+                ui.money(r, Store.rp(lb), 15, lb < 0 ? -1 : 1);
+                ui.note(hist, "Masuk " + Store.rp(s[0]) + " · Keluar " + Store.rp(s[1]) + " · Laba " + Store.rp(lb));
+            }
+        };
+        ui.seg(segBox, new String[]{"Penjualan", "Kulak"}, new String[]{"jual", "kulak"}, dari[0], k -> {
+            dari[0] = k;
+            Store.put(st.set(), "labaDari", k);
+            st.save();
+            updLaba.run();
+            if (hist.getVisibility() == View.VISIBLE) fillHist.run();
+        });
         Ui.Btn hb = ui.btn(b, "Riwayat 7 hari", Ui.W, null);
         hb.padding(10, 8);
         ui.mt(hb, 14);
-        final boolean[] filled = {false};
         hb.setOnClickListener(v -> {
-            if (!filled[0]) {
-                filled[0] = true;
-                // maks. 7 hari: hari ini mundur sampai 6 hari lalu, tidak lebih
-                for (int k = 0; k < 7; k++) {
-                    Calendar c = Calendar.getInstance();
-                    c.add(Calendar.DAY_OF_MONTH, -k);
-                    String dt = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(c.getTime());
-                    double[] s = sums(lc, dt);
-                    if (k > 0) ui.mt(ui.sep(hist), 8);
-                    LinearLayout r = ui.row(hist);
-                    ui.mt(r, 8);
-                    String lb = (k == 0 ? "Hari ini · " : k == 1 ? "Kemarin · " : "") + Store.dmy(dt);
-                    TextView a1 = ui.tv(r, lb, 15);
-                    ui.wt(a1, 1);
-                    ui.money(r, Store.rp(s[2]), 15, s[2] < 0 ? -1 : 1);
-                    ui.note(hist, "Masuk " + Store.rp(s[0]) + " · Keluar " + Store.rp(s[1]) + " · Laba " + Store.rp(s[2]));
-                }
-            }
             boolean show = hist.getVisibility() != View.VISIBLE;
+            if (show) fillHist.run();
             hist.setVisibility(show ? View.VISIBLE : View.GONE);
             hb.setText(show ? "Sembunyikan riwayat" : "Riwayat 7 hari");
         });

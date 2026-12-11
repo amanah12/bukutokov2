@@ -8,6 +8,7 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -15,8 +16,11 @@ import android.widget.TextView;
 
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class HomeScreen extends Screen {
@@ -185,13 +189,15 @@ public class HomeScreen extends Screen {
                 : "Nilai stok dihitung dari harga modal. Barang tanpa harga modal dihitung dengan harga jual.", 14);
         ui.mt(note, 10);
         note.setAlpha(0.9f);
+        rincianBtn(sl, null, "Semua laci");
         for (JSONObject L : Store.list(st.lacis())) {
-            String id = Store.str(L, "id");
+            final String id = Store.str(L, "id");
             double l2 = st.curSisa(id), s2 = st.nilaiStok(id), b2 = st.bonSum(id);
             LinearLayout x = slide(row, cw, Store.str(L, "nama"), l2 + s2 + b2);
             slideRow(x, "Uang laci", Store.rp(l2));
             slideRow(x, "Nilai stok", Store.rp(s2));
             slideRow(x, "Bon belum dibayar", Store.rp(b2));
+            rincianBtn(x, id, Store.str(L, "nama"));
         }
         final int pages = row.getChildCount();
 
@@ -250,6 +256,96 @@ public class HomeScreen extends Screen {
         TextView a1 = ui.tv(r, k, 17);
         ui.wt(a1, 1);
         ui.tv(r, v, 17);
+    }
+
+    private void rincianBtn(LinearLayout s, String lc, String nama) {
+        Ui.Btn b = ui.btn(s, "Rincian hari ini", Ui.W, v -> openRincian(lc, nama));
+        b.padding(10, 7);
+        ui.mt(b, 12);
+    }
+
+    /** {masuk, keluar, laba} pada tanggal d. lc == null: semua laci. */
+    private double[] sums(String lc, String d) {
+        double[] m = new double[3];
+        for (JSONObject e : Store.list(st.log())) {
+            if (!Store.str(e, "d").equals(d)) continue;
+            if (lc != null && !st.lcE(e).equals(lc)) continue;
+            m[0] += Store.num(e, "i");
+            m[1] += Store.num(e, "o");
+            m[2] += Store.num(e, "l");
+        }
+        return m;
+    }
+
+    private void rincianRow(LinearLayout b, String k, double v, int mode) {
+        LinearLayout r = ui.row(b);
+        ui.mt(r, 8);
+        TextView a1 = ui.tv(r, k, 17);
+        ui.wt(a1, 1);
+        ui.money(r, Store.rp(v), 17, mode);
+    }
+
+    private void openRincian(String lc, String nama) {
+        Ui.Dlg d = ui.dialog();
+        LinearLayout b = d.card;
+        // tombol ✕ menempel di pojok luar kanan atas kartu popup
+        LinearLayout wrap = (LinearLayout) b.getParent();
+        wrap.removeView(b);
+        wrap.setClipChildren(false);
+        wrap.setClipToPadding(false);
+        FrameLayout fr = new FrameLayout(a);
+        fr.setClipChildren(false);
+        fr.setClipToPadding(false);
+        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP);
+        clp.topMargin = ui.dp(14);
+        clp.rightMargin = ui.dp(14);
+        fr.addView(b, clp);
+        wrap.addView(fr, new LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
+        Ui.Btn x = ui.btn(fr, "✕", Ui.P, v -> d.close());
+        x.setContentDescription("Tutup");
+        x.padding(0, 0);
+        x.text(18);
+        x.setLayoutParams(new FrameLayout.LayoutParams(ui.dp(40), ui.dp(40), Gravity.TOP | Gravity.END));
+
+        ui.h2(b, "Rincian hari ini");
+        ui.small(b, nama);
+        double[] m = sums(lc, Store.today());
+        rincianRow(b, "Masuk", m[0], 1);
+        rincianRow(b, "Keluar", m[1], -1);
+        rincianRow(b, "Laba / keuntungan", m[2], m[2] < 0 ? -1 : 1);
+        ui.mt(ui.note(b, "Laba = keuntungan dari penjualan lewat tombol − di stok."), 10);
+
+        LinearLayout hist = ui.col(b);
+        hist.setVisibility(View.GONE);
+        ui.mt(hist, 12);
+        Ui.Btn hb = ui.btn(b, "Riwayat 7 hari", Ui.W, null);
+        hb.padding(10, 8);
+        ui.mt(hb, 14);
+        final boolean[] filled = {false};
+        hb.setOnClickListener(v -> {
+            if (!filled[0]) {
+                filled[0] = true;
+                // maks. 7 hari: hari ini mundur sampai 6 hari lalu, tidak lebih
+                for (int k = 0; k < 7; k++) {
+                    Calendar c = Calendar.getInstance();
+                    c.add(Calendar.DAY_OF_MONTH, -k);
+                    String dt = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(c.getTime());
+                    double[] s = sums(lc, dt);
+                    if (k > 0) ui.mt(ui.sep(hist), 8);
+                    LinearLayout r = ui.row(hist);
+                    ui.mt(r, 8);
+                    String lb = (k == 0 ? "Hari ini · " : k == 1 ? "Kemarin · " : "") + Store.dmy(dt);
+                    TextView a1 = ui.tv(r, lb, 15);
+                    ui.wt(a1, 1);
+                    ui.money(r, Store.rp(s[2]), 15, s[2] < 0 ? -1 : 1);
+                    ui.note(hist, "Masuk " + Store.rp(s[0]) + " · Keluar " + Store.rp(s[1]) + " · Laba " + Store.rp(s[2]));
+                }
+            }
+            boolean show = hist.getVisibility() != View.VISIBLE;
+            hist.setVisibility(show ? View.VISIBLE : View.GONE);
+            hb.setText(show ? "Sembunyikan riwayat" : "Riwayat 7 hari");
+        });
+        d.show();
     }
 
     // ------------------------------------------------------------------ daftar

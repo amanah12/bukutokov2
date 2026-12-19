@@ -171,7 +171,7 @@ public class HomeScreen extends Screen {
             }
         });
         chipsBox = ui.hscroll(into);
-        ui.mt((View) chipsBox.getParent(), 8);
+        ui.mt((View) chipsBox.getParent().getParent(), 8); // pembungkus clip hscroll
         listCard = null;
         Ui.Card lc = ui.card(into, Ui.NORMAL);
         ui.mt(lc, 14);

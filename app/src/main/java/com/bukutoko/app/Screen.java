@@ -42,6 +42,22 @@ public abstract class Screen {
             this.max = max;
             setClipChildren(true);
             setClipToPadding(true);
+            setVerticalScrollBarEnabled(true);
+            setScrollbarFadingEnabled(false);
+            setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
+        }
+
+        /** Sentuhan di daftar ini menggulir daftarnya, bukan dialog/layar induknya. */
+        @Override
+        public boolean onInterceptTouchEvent(android.view.MotionEvent e) {
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+            return super.onInterceptTouchEvent(e);
+        }
+
+        @Override
+        public boolean onTouchEvent(android.view.MotionEvent e) {
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+            return super.onTouchEvent(e);
         }
 
         @Override

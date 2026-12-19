@@ -40,6 +40,15 @@ public abstract class Screen {
         public MaxScroll(Context c, int max) {
             super(c);
             this.max = max;
+            setClipChildren(true);
+            setClipToPadding(true);
+            setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(android.view.View v, android.graphics.Outline o) {
+                    o.setRect(0, 0, v.getWidth(), v.getHeight());
+                }
+            });
+            setClipToOutline(true);
         }
 
         @Override

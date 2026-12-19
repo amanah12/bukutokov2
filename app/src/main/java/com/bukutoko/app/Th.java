@@ -490,6 +490,7 @@ public class Th {
                     default:
                         t.btnR = 8;
                 }
+                t.inR = t.btnR;
                 break;
             default: // bulat
                 soft(t, 22, alpha(t.ink, 0x22), 0, 4, css("00000022"));

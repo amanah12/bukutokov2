@@ -1362,6 +1362,10 @@ public class Ui {
         b.bw = th.inBw;
         b.border = th.inBorder;
         b.sketch = th.sketch;
+        if (!th.btnShape.isEmpty()) {
+            b.setShape(th.btnShape);
+            b.tint = Th.alpha(th.inputInk, 0xAA);
+        }
         return b;
     }
 
@@ -1374,8 +1378,9 @@ public class Ui {
         e.setTextSize(17);
         e.setInputType(type);
         e.setSingleLine(true);
-        e.setBackground(inputBox());
-        e.setPadding(dp(10), dp(9), dp(10), dp(9));
+        Box ib = inputBox();
+        e.setBackground(ib);
+        e.setPadding(dp(10) + ib.extL(), dp(9) + ib.extT(), dp(10) + ib.extR(), dp(9) + ib.extB());
         e.setMinHeight(dp(46));
         p.addView(e, new LinearLayout.LayoutParams(MATCH, WRAP));
         return e;
@@ -1443,8 +1448,9 @@ public class Ui {
             setTypeface(th.font);
             setTextSize(17);
             setTextColor(th.inputInk);
-            setBackground(inputBox());
-            setPadding(dp(10), dp(9), dp(10), dp(9));
+            Box ib = inputBox();
+            setBackground(ib);
+            setPadding(dp(10) + ib.extL(), dp(9) + ib.extT(), dp(10) + ib.extR(), dp(9) + ib.extB());
             setMinHeight(dp(46));
             setGravity(Gravity.CENTER_VERTICAL);
             setClickable(true);
@@ -1539,16 +1545,29 @@ public class Ui {
 
     /** bleed=true: pada kartu memanjang, tabel ikut sampai tepi layar. Isi selalu terpotong di batas scroll. */
     public LinearLayout hscroll(ViewGroup p, boolean bleed) {
-        HorizontalScrollView h = new HorizontalScrollView(c);
-        h.setHorizontalScrollBarEnabled(false);
-        h.setClipChildren(true);
-        h.setClipToPadding(true);
+        // pembungkus ber-clip: kartu induk clipChildren=false (bayangan/bentuk dekoratif),
+        // tanpa ini isi tabel menggambar keluar box kartu pada tema DIY bentuk
+        android.widget.FrameLayout clip = new android.widget.FrameLayout(c);
+        clip.setClipChildren(true);
+        clip.setClipToPadding(true);
+        clip.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(android.view.View v, android.graphics.Outline o) {
+                o.setRect(0, 0, v.getWidth(), v.getHeight());
+            }
+        });
+        clip.setClipToOutline(true);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(MATCH, WRAP);
         if (bleed && p instanceof Card && ((Card) p).bleed > 0) {
             hlp.leftMargin = -p.getPaddingLeft();
             hlp.rightMargin = -p.getPaddingRight();
         }
-        p.addView(h, hlp);
+        p.addView(clip, hlp);
+        HorizontalScrollView h = new HorizontalScrollView(c);
+        h.setHorizontalScrollBarEnabled(false);
+        h.setClipChildren(true);
+        h.setClipToPadding(true);
+        clip.addView(h, new android.widget.FrameLayout.LayoutParams(MATCH, WRAP));
         LinearLayout r = new LinearLayout(c);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);

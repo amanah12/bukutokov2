@@ -58,11 +58,45 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        crashLog();
         maxRefreshRate();
         st = new Store(this);
         AppLock.reset();
         buildAll();
         showSplash(!st.S.optBoolean("seen", false));
+        showCrash();
+    }
+
+    /** Catat crash ke file; bukaan berikutnya penyebabnya ditampilkan. */
+    private void crashLog() {
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try {
+                java.io.StringWriter sw = new java.io.StringWriter();
+                e.printStackTrace(new java.io.PrintWriter(sw));
+                java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "crash.txt"));
+                o.write(sw.toString().getBytes("UTF-8"));
+                o.close();
+            } catch (Exception ignored) {
+            }
+            if (prev != null) prev.uncaughtException(t, e);
+        });
+    }
+
+    private void showCrash() {
+        try {
+            java.io.File f = new java.io.File(getFilesDir(), "crash.txt");
+            if (!f.exists()) return;
+            byte[] buf = new byte[(int) Math.min(f.length(), 3000)];
+            java.io.FileInputStream in = new java.io.FileInputStream(f);
+            int n = in.read(buf);
+            in.close();
+            f.delete();
+            String msg = new String(buf, 0, Math.max(0, n), "UTF-8");
+            ui.confirm("Aplikasi sempat keluar sendiri. Penyebabnya:\n\n" + msg, () -> {
+            });
+        } catch (Exception ignored) {
+        }
     }
 
     /** Minta mode layar refresh tertinggi (60/90/120Hz sesuai kemampuan HP). */

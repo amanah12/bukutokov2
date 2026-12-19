@@ -1547,16 +1547,17 @@ public class Ui {
     public LinearLayout hscroll(ViewGroup p, boolean bleed) {
         // pembungkus ber-clip: kartu induk clipChildren=false (bayangan/bentuk dekoratif),
         // tanpa ini isi tabel menggambar keluar box kartu pada tema DIY bentuk
-        android.widget.FrameLayout clip = new android.widget.FrameLayout(c);
+        android.widget.FrameLayout clip = new android.widget.FrameLayout(c) {
+            @Override
+            protected void dispatchDraw(android.graphics.Canvas cv) {
+                cv.save();
+                cv.clipRect(0, 0, getWidth(), getHeight());
+                super.dispatchDraw(cv);
+                cv.restore();
+            }
+        };
         clip.setClipChildren(true);
         clip.setClipToPadding(true);
-        clip.setOutlineProvider(new android.view.ViewOutlineProvider() {
-            @Override
-            public void getOutline(android.view.View v, android.graphics.Outline o) {
-                o.setRect(0, 0, v.getWidth(), v.getHeight());
-            }
-        });
-        clip.setClipToOutline(true);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(MATCH, WRAP);
         if (bleed && p instanceof Card && ((Card) p).bleed > 0) {
             hlp.leftMargin = -p.getPaddingLeft();

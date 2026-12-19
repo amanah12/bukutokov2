@@ -42,13 +42,14 @@ public abstract class Screen {
             this.max = max;
             setClipChildren(true);
             setClipToPadding(true);
-            setOutlineProvider(new android.view.ViewOutlineProvider() {
-                @Override
-                public void getOutline(android.view.View v, android.graphics.Outline o) {
-                    o.setRect(0, 0, v.getWidth(), v.getHeight());
-                }
-            });
-            setClipToOutline(true);
+        }
+
+        @Override
+        protected void dispatchDraw(android.graphics.Canvas cv) {
+            cv.save();
+            cv.clipRect(0, 0, getWidth(), getHeight());
+            super.dispatchDraw(cv);
+            cv.restore();
         }
 
         @Override

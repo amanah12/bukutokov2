@@ -60,7 +60,7 @@ public class Motion {
     private void play(View v, long delay) {
         v.animate().cancel();
         v.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-                .setStartDelay(delay).setDuration(320)
+                .setStartDelay(delay).setDuration(240)
                 .setInterpolator(new DecelerateInterpolator()).start();
     }
 
@@ -101,7 +101,7 @@ public class Motion {
             if (c.getVisibility() == View.GONE) continue;
             hide(c);
             if (topIn(c) < vb) {
-                play(c, 40L + 40L * Math.min(k, 9));
+                play(c, 20L + 25L * Math.min(k, 8));
                 k++;
             } else pending.add(c);
         }
@@ -120,7 +120,7 @@ public class Motion {
                 continue;
             }
             if (topIn(v) < vb) {
-                play(v, 40L * Math.min(k, 6));
+                play(v, 25L * Math.min(k, 6));
                 k++;
                 it.remove();
             }
@@ -144,6 +144,8 @@ public class Motion {
         tiltOn = on;
         int vh = sv.getHeight();
         int sy = sv.getScrollY();
+        // offset konten dihitung sekali; anak konten tinggal ditambah getTop()-nya
+        int base = topIn(content);
         for (int i = 0; i < content.getChildCount(); i++) {
             View c = content.getChildAt(i);
             // kartu yang lebih tinggi dari layar (riwayat panjang) tidak dimiringkan: miringnya
@@ -152,11 +154,12 @@ public class Motion {
                 untilt(c);
                 continue;
             }
-            float center = topIn(c) + c.getHeight() / 2f - sy;
+            float center = base + c.getTop() + c.getHeight() / 2f - sy;
             float rel = (center - vh / 2f) / (vh / 2f);
             float e = (Math.abs(rel) - 0.5f) / 0.5f;
-            if (e > 1.4f) e = 1.4f;
-            if (e <= 0f) {
+            // kartu jauh di luar layar tidak disentuh sama sekali (dulu semua kartu
+            // dapat layer GPU + rotasi, itu yang bikin gulir berat)
+            if (e <= 0f || e > 1.1f) {
                 untilt(c);
                 continue;
             }
@@ -164,17 +167,23 @@ public class Motion {
             if (camSet.put(c, Boolean.TRUE) == null) c.setCameraDistance(9000f * dn);
             float pv = rel < 0 ? c.getHeight() : 0f;
             if (c.getPivotY() != pv) c.setPivotY(pv);
-            if (c.getLayerType() != View.LAYER_TYPE_HARDWARE && c.getWidth() <= 2600 && c.getHeight() <= 2600) {
-                c.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-            }
-            if (c.getRotationX() != rot) c.setRotationX(rot);
+            // tanpa LAYER_TYPE_HARDWARE per kartu: rotasi render-node sudah di GPU,
+            // layer paksa hanya menambah tekstur offscreen per kartu
+            if (Math.abs(c.getRotationX() - rot) > 0.05f) c.setRotationX(rot);
         }
     }
 
     // ------------------------------------------------------------------ bergoyang karena angin
     public void sway(float wind, boolean on) {
+        int vh = sv.getHeight(), sy = sv.getScrollY(), base = topIn(content);
         for (int i = 0; i < content.getChildCount(); i++) {
             View c = content.getChildAt(i);
+            int top = base + c.getTop();
+            if (on && vh > 0 && (top + c.getHeight() < sy || top > sy + vh)) {
+                if (c.getTranslationX() != 0f) c.setTranslationX(0f);
+                if (c.getRotation() != 0f) c.setRotation(0f);
+                continue;
+            }
             if (!on) {
                 if (c.getTranslationX() != 0f) c.setTranslationX(0f);
                 if (c.getRotation() != 0f) c.setRotation(0f);

@@ -21,7 +21,8 @@ import java.util.regex.Pattern;
 public class Roll {
     public static boolean enabled = true;
 
-    private static final long TICK_MS = 55L;
+    private static final long TICK_MS = 50L;
+    private static final int MAX_ACTIVE = 18; // cukup nominal kartu atas; baris stok tidak ikut berputar
     private static final long FIRST_LOCK_MS = 240L;  // digit pertama berhenti setelah ini
     private static final long SPREAD_MS = 640L;      // sisa digit berhenti merata dalam rentang ini
     private static final long MAX_STEP_MS = 110L;
@@ -51,6 +52,7 @@ public class Roll {
     }
 
     private static void walk(View v, long now) {
+        if (ACTIVE.size() >= MAX_ACTIVE) return;
         if (v instanceof EditText) return;
         if (v instanceof TextView) {
             add((TextView) v, now);

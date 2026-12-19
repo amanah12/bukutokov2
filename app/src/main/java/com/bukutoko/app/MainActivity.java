@@ -58,10 +58,30 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        maxRefreshRate();
         st = new Store(this);
         AppLock.reset();
         buildAll();
         showSplash(!st.S.optBoolean("seen", false));
+    }
+
+    /** Minta mode layar refresh tertinggi (60/90/120Hz sesuai kemampuan HP). */
+    private void maxRefreshRate() {
+        try {
+            android.view.Display d = getWindowManager().getDefaultDisplay();
+            android.view.Display.Mode cur = d.getMode();
+            android.view.Display.Mode best = cur;
+            for (android.view.Display.Mode m : d.getSupportedModes()) {
+                if (m.getPhysicalWidth() == cur.getPhysicalWidth()
+                        && m.getPhysicalHeight() == cur.getPhysicalHeight()
+                        && m.getRefreshRate() > best.getRefreshRate()) best = m;
+            }
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredDisplayModeId = best.getModeId();
+            if (Build.VERSION.SDK_INT >= 30) lp.preferredRefreshRate = best.getRefreshRate();
+            getWindow().setAttributes(lp);
+        } catch (Exception ignored) {
+        }
     }
 
     @Override
@@ -81,7 +101,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        if (st != null) st.save();
+        if (st != null) st.saveNow();
     }
 
     // ------------------------------------------------------------------ hasil activity
@@ -536,7 +556,7 @@ public class MainActivity extends Activity {
         sub.setTranslationY(ui.dp(14));
         frameRoot.addView(sp, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
 
-        lg.animate().alpha(1f).scaleX(1f).scaleY(1f).rotation(0f).setDuration(620)
+        lg.animate().alpha(1f).scaleX(1f).scaleY(1f).rotation(0f).setDuration(450)
                 .setInterpolator(new OvershootInterpolator(1.6f)).start();
         n.animate().alpha(1f).translationY(0f).setStartDelay(260).setDuration(460)
                 .setInterpolator(new DecelerateInterpolator(1.8f)).start();
@@ -551,7 +571,7 @@ public class MainActivity extends Activity {
                         if (g != null) g.removeView(sp);
                         if (firstRun && !isFinishing() && !st.S.optBoolean("seen", false)) Tutorial.show(this);
                     }).start();
-        }, 1350);
+        }, 850);
     }
 
     /** Perbarui judul/logo di header tanpa membangun ulang layar. */

@@ -1,6 +1,8 @@
 package com.bukutoko.app;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -24,6 +26,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Penyimpanan data + seluruh logika bisnis. Format JSON sama persis dengan versi web
@@ -165,11 +169,42 @@ public class Store {
         normalize();
     }
 
+    // Simpan digabung (debounce) dan ditulis di thread latar: ketuk jual berkali-kali
+    // tidak lagi serialisasi + fsync JSON utuh di thread utama tiap ketukan.
+    private static final ExecutorService WRITER = Executors.newSingleThreadExecutor();
+    private final Handler mainH = new Handler(Looper.getMainLooper());
+    private Runnable pendingSave;
+
     public boolean save() {
+        if (pendingSave != null) mainH.removeCallbacks(pendingSave);
+        pendingSave = () -> {
+            pendingSave = null;
+            final String json = S.toString();
+            WRITER.execute(() -> writeFile(json));
+        };
+        mainH.postDelayed(pendingSave, 200);
+        return true;
+    }
+
+    /** Simpan sekarang juga dan tunggu selesai (dipakai saat aplikasi ditinggalkan). */
+    public boolean saveNow() {
+        if (pendingSave != null) {
+            mainH.removeCallbacks(pendingSave);
+            pendingSave = null;
+        }
+        final String json = S.toString();
+        try {
+            return WRITER.submit(() -> writeFile(json)).get();
+        } catch (Exception e) {
+            return writeFile(json);
+        }
+    }
+
+    private boolean writeFile(String json) {
         try {
             File tmp = new File(file.getParentFile(), "tokoku_v1.json.tmp");
             FileOutputStream o = new FileOutputStream(tmp);
-            o.write(S.toString().getBytes("UTF-8"));
+            o.write(json.getBytes("UTF-8"));
             o.flush();
             o.getFD().sync();
             o.close();

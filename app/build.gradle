@@ -28,7 +28,8 @@ android {
             signingConfig signingConfigs.app
         }
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             signingConfig signingConfigs.app
         }
     }

@@ -85,6 +85,9 @@ public class Ui {
         public float ins, padL, padX, padB; // dp, tambahan ruang untuk bentuk dekoratif
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
+        private Shader gradShader;
+        private int gradKey;
+        private DashPathEffect dashFx;
 
         public float ex() {
             return wide ? 0 : sdClr != 0 ? sx * dn : 0;
@@ -209,7 +212,12 @@ public class Ui {
             p.setPathEffect(null);
             p.setStyle(Paint.Style.FILL);
             if (grad) {
-                p.setShader(new LinearGradient(body.left, body.top, body.right, body.bottom, g1, g2, Shader.TileMode.CLAMP));
+                int key = (int) body.width() * 31 + (int) body.height();
+                if (gradShader == null || gradKey != key) {
+                    gradKey = key;
+                    gradShader = new LinearGradient(body.left, body.top, body.right, body.bottom, g1, g2, Shader.TileMode.CLAMP);
+                }
+                p.setShader(gradShader);
                 p.setColor(0xFF000000);
                 cv.drawPath(path, p);
                 p.setShader(null);
@@ -227,7 +235,10 @@ public class Ui {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(w);
                 p.setColor(border);
-                if (dash) p.setPathEffect(new DashPathEffect(new float[]{dn * 7, dn * 5}, 0));
+                if (dash) {
+                    if (dashFx == null) dashFx = new DashPathEffect(new float[]{dn * 7, dn * 5}, 0);
+                    p.setPathEffect(dashFx);
+                }
                 cv.drawPath(path, p);
                 p.setPathEffect(null);
             }
@@ -876,6 +887,8 @@ public class Ui {
         private final Th th;
         private final float dn;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private Shader[] glowShaders;
+        private int glowW, glowH;
 
         public PageBg(Th th, float dn) {
             this.th = th;
@@ -916,11 +929,19 @@ public class Ui {
                 cv.drawLine(b.left + 31 * dn, b.top, b.left + 31 * dn, b.bottom, p);
             }
             p.setStyle(Paint.Style.FILL);
-            for (int i = 0; i < th.glowClr.length; i++) {
-                float cx = b.left + b.width() * th.glowX[i], cy = b.top + b.height() * th.glowY[i];
-                float rad = Math.max(b.width(), b.height()) * th.glowR[i];
-                if (rad <= 0) continue;
-                p.setShader(new RadialGradient(cx, cy, rad, th.glowClr[i], th.glowClr[i] & 0x00FFFFFF, Shader.TileMode.CLAMP));
+            if (glowShaders == null || glowW != b.width() || glowH != b.height()) {
+                glowW = b.width();
+                glowH = b.height();
+                glowShaders = new Shader[th.glowClr.length];
+                for (int i = 0; i < th.glowClr.length; i++) {
+                    float cx = b.left + b.width() * th.glowX[i], cy = b.top + b.height() * th.glowY[i];
+                    float rad = Math.max(b.width(), b.height()) * th.glowR[i];
+                    if (rad > 0) glowShaders[i] = new RadialGradient(cx, cy, rad, th.glowClr[i], th.glowClr[i] & 0x00FFFFFF, Shader.TileMode.CLAMP);
+                }
+            }
+            for (Shader sh : glowShaders) {
+                if (sh == null) continue;
+                p.setShader(sh);
                 cv.drawRect(b, p);
                 p.setShader(null);
             }

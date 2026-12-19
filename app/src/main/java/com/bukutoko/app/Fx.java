@@ -105,7 +105,7 @@ public class Fx extends View {
         wisps.clear();
         drops.clear();
         if (snow) {
-            for (int i = 0, m = n(40, 80, 150); i < m; i++) {
+            for (int i = 0, m = n(28, 52, 96); i < m; i++) {
                 Flake f = new Flake();
                 f.r = (1.2f + rnd.nextFloat() * 2.8f) * dn;
                 f.x = rnd.nextFloat() * w;
@@ -116,7 +116,7 @@ public class Fx extends View {
             }
         }
         if (rain) {
-            for (int i = 0, m = n(50, 100, 180); i < m; i++) {
+            for (int i = 0, m = n(34, 64, 112); i < m; i++) {
                 Streak s = new Streak();
                 s.x = rnd.nextFloat() * (w + 80 * dn);
                 s.y = rnd.nextFloat() * h;
@@ -126,17 +126,17 @@ public class Fx extends View {
             }
         }
         if (leaf) {
-            for (int i = 0, m = n(6, 12, 22); i < m; i++) leaves.add(newLeaf(w, h, true));
+            for (int i = 0, m = n(5, 9, 16); i < m; i++) leaves.add(newLeaf(w, h, true));
         }
         if (wind) {
-            for (int i = 0, m = n(2, 4, 7); i < m; i++) {
+            for (int i = 0, m = n(2, 3, 5); i < m; i++) {
                 Wisp ws = new Wisp();
                 resetWisp(ws, w, h, true);
                 wisps.add(ws);
             }
         }
         if (glass) {
-            for (int i = 0, m = n(14, 26, 40); i < m; i++) {
+            for (int i = 0, m = n(10, 18, 28); i < m; i++) {
                 Drop d = new Drop();
                 resetDrop(d, w, h, true);
                 drops.add(d);

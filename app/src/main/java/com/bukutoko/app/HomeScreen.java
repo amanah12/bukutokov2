@@ -30,6 +30,12 @@ public class HomeScreen extends Screen {
     private LinearLayout curRow;
     private String fImg = "";
     private boolean kEd;
+    private LinearLayout topBox;
+    private boolean lightSell, showAll;
+    private String lightId;
+    private TextView lightCnt;
+    private int pagerX;
+    private Runnable searchPend;
 
     public HomeScreen(MainActivity a) {
         super(a);
@@ -75,7 +81,13 @@ public class HomeScreen extends Screen {
 
     @Override
     public void build(LinearLayout into) {
-        LinearLayout g = ui.col(into);
+        topBox = ui.col(into);
+        buildTop(topBox);
+        buildStok(into);
+    }
+
+    /** Kartu-kartu atas (laci, tabungan, masuk/keluar, laba, bon, harta). */
+    private void buildTop(LinearLayout g) {
         curRow = null;
         int n = st.lacis().length();
         int i = 0;
@@ -126,7 +138,9 @@ public class HomeScreen extends Screen {
         ui.money(c4, Store.rp(st.bonTotal()), 19, -1);
 
         buildPager(g);
+    }
 
+    private void buildStok(LinearLayout into) {
         // ---- stok
         LinearLayout hr = ui.row(into);
         ui.mar(hr, 0, 20, 0, 8);
@@ -150,7 +164,10 @@ public class HomeScreen extends Screen {
                 String v = s.toString().toLowerCase();
                 if (v.equals(q)) return;
                 q = v;
-                fillList();
+                showAll = false;
+                if (searchPend != null) cari.removeCallbacks(searchPend);
+                searchPend = () -> fillList();
+                cari.postDelayed(searchPend, 140);
             }
         });
         chipsBox = ui.hscroll(into);
@@ -162,6 +179,20 @@ public class HomeScreen extends Screen {
         ui.note(into, "Tekan − saat barang terjual (uang masuk). Tekan + saat kulak, lalu isi jumlah dan total harga kulak hari itu.");
         fillChips();
         fillList();
+    }
+
+    /** Jual: hanya kartu atas + angka stok yang diperbarui, daftar tidak dibangun ulang. */
+    @Override
+    public void onData() {
+        if (lightSell && topBox != null && topBox.getParent() != null) {
+            lightSell = false;
+            topBox.removeAllViews();
+            buildTop(topBox);
+            JSONObject it = st.item(lightId);
+            if (it != null && lightCnt != null) lightCnt.setText(String.valueOf(Store.lng(it, "s")));
+            return;
+        }
+        super.onData();
     }
 
     // ------------------------------------------------------------------ pager total harta
@@ -227,7 +258,14 @@ public class HomeScreen extends Screen {
             }
         };
         upd.run();
-        hs.setOnScrollChangeListener((v, x, y, ox, oy) -> upd.run());
+        if (pagerX > 0) hs.post(() -> {
+            hs.scrollTo(pagerX, 0);
+            upd.run();
+        });
+        hs.setOnScrollChangeListener((v, x, y, ox, oy) -> {
+            pagerX = x;
+            upd.run();
+        });
         hs.setOnTouchListener((v, ev) -> {
             int act = ev.getActionMasked();
             if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
@@ -396,6 +434,7 @@ public class HomeScreen extends Screen {
     private Ui.Btn addChip(String key, String label) {
         Ui.Btn b = ui.btn(chipsBox, label, Ui.W, v -> {
             cat = key;
+            showAll = false;
             fillChips();
             fillList();
         });
@@ -424,7 +463,9 @@ public class HomeScreen extends Screen {
         }
         Map<String, Integer> pop = cat.equals("pop") ? st.popCount() : null;
         boolean first = true;
-        for (JSONObject x : arr) {
+        int limit = showAll ? arr.size() : Math.min(80, arr.size());
+        for (int idx = 0; idx < limit; idx++) {
+            JSONObject x = arr.get(idx);
             if (!first) ui.sep(listCard);
             first = false;
             final String id = Store.str(x, "id");
@@ -478,13 +519,23 @@ public class HomeScreen extends Screen {
             LinearLayout qty = new LinearLayout(a);
             qty.setGravity(Gravity.CENTER_VERTICAL);
             r.addView(qty, new LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP));
+            final TextView[] cntH = new TextView[1];
             Ui.Btn mn = ui.btn(qty, "−", Ui.W, v -> {
                 JSONObject it = st.item(id);
-                if (it != null && st.sell(it)) a.refresh();
+                if (it != null && st.sell(it)) {
+                    // stok masih aman: perbarui ringan; menipis/habis: bangun ulang (label berubah)
+                    if (Store.lng(it, "s") > 3) {
+                        lightSell = true;
+                        lightId = id;
+                        lightCnt = cntH[0];
+                    }
+                    a.refresh();
+                }
             });
             mn.padding(0, 0).text(22);
             ui.size(mn, 42, 42);
             TextView cnt = ui.tv(qty, String.valueOf(s), 19);
+            cntH[0] = cnt;
             cnt.setMinWidth(ui.dp(34));
             cnt.setGravity(Gravity.CENTER);
             if (s <= 3) cnt.setTextColor(ui.th.outOf(ui.kindOf(cnt)));
@@ -493,6 +544,13 @@ public class HomeScreen extends Screen {
             ui.size(pl, 42, 42);
             Ui.Btn ed = ui.btn(r, "✎", Ui.R, v -> openItem(id));
             ed.text(17);
+        }
+        if (arr.size() > limit) {
+            Ui.Btn more = ui.btn(listCard, "Tampilkan semua (" + arr.size() + " barang)", Ui.W, v -> {
+                showAll = true;
+                fillList();
+            });
+            ui.mt(more, 12);
         }
     }
 

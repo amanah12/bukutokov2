@@ -34,6 +34,8 @@ public class LiquidBar extends LinearLayout {
     private final float sh; // ruang bayangan di tepi
 
     private float iL, iR, indA;
+    private android.graphics.Shader glossTop, glossBot;
+    private int glossH;
     private int sel = -1;
     private ValueAnimator aL, aR, aA;
     private boolean laidOut;
@@ -173,9 +175,9 @@ public class LiquidBar extends LinearLayout {
         cv.save();
         cv.clipPath(body, Region.Op.DIFFERENCE);
         p.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < 6; i++) {
-            float g = i * 1.5f * dn;
-            p.setColor(a(0xFF000000, th.dark ? 0x26 - i * 4 : 0x1C - i * 3));
+        for (int i = 0; i < 3; i++) {
+            float g = i * 3f * dn;
+            p.setColor(a(0xFF000000, th.dark ? 0x26 - i * 8 : 0x1C - i * 6));
             rf.set(bl - g * 0.5f, bt + 2 * dn - g * 0.1f + 2 * dn, br + g * 0.5f, bb + 2 * dn + g);
             cv.drawRoundRect(rf, r + g * 0.5f, r + g * 0.5f, p);
         }
@@ -190,11 +192,16 @@ public class LiquidBar extends LinearLayout {
 
         cv.save();
         cv.clipPath(body);
+        if (glossTop == null || glossH != getHeight()) {
+            glossH = getHeight();
+            glossTop = new LinearGradient(0, bt, 0, bt + h * 0.6f, a(0xFFFFFFFF, th.dark ? 0x30 : 0x80), a(0xFFFFFFFF, 0x00), Shader.TileMode.CLAMP);
+            glossBot = new LinearGradient(0, bb - h * 0.3f, 0, bb, a(0xFFFFFFFF, 0x00), a(0xFFFFFFFF, th.dark ? 0x18 : 0x40), Shader.TileMode.CLAMP);
+        }
         // kilau atas
-        p.setShader(new LinearGradient(0, bt, 0, bt + h * 0.6f, a(0xFFFFFFFF, th.dark ? 0x30 : 0x80), a(0xFFFFFFFF, 0x00), Shader.TileMode.CLAMP));
+        p.setShader(glossTop);
         cv.drawRect(bl, bt, br, bt + h * 0.6f, p);
         // pantulan tipis di tepi bawah
-        p.setShader(new LinearGradient(0, bb - h * 0.3f, 0, bb, a(0xFFFFFFFF, 0x00), a(0xFFFFFFFF, th.dark ? 0x18 : 0x40), Shader.TileMode.CLAMP));
+        p.setShader(glossBot);
         cv.drawRect(bl, bb - h * 0.3f, br, bb, p);
         p.setShader(null);
         cv.restore();

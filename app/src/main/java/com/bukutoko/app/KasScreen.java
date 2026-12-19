@@ -12,6 +12,7 @@ import java.util.List;
 
 public class KasScreen extends Screen {
     private String selJenis = "in", selLaci = "";
+    private int page;
 
     private static final String[] HEAD = {"Tgl", "Ket", "Masuk", "Keluar", "Sisa", ""};
     private static final float[] W = {52, 150, 92, 92, 100, 44};
@@ -67,6 +68,7 @@ public class KasScreen extends Screen {
             if (j.equals("in")) st.addLog(k.isEmpty() ? "Pemasukan" : k, n, 0, 0, lc);
             else if (j.equals("out")) st.addLog(k.isEmpty() ? "Pengeluaran" : k, 0, n, 0, lc);
             else st.addLog("Jajan: " + (k.isEmpty() ? "pribadi" : k), 0, n, 0, lc);
+            page = 0;
             a.refresh();
         });
         ui.mt(sv, 16);
@@ -74,34 +76,64 @@ public class KasScreen extends Screen {
         ui.mt(mb, 8);
         mb.setLayoutParams(Ui.lpOf(mb));
 
-        // ---- tabel catatan harian
+        // ---- tabel catatan harian (pagination: hanya satu halaman yang dibangun jadi view,
+        // data besar tidak lagi membuat pindah ke menu Kas menunggu)
         Ui.Card tc = ui.card(into, Ui.NORMAL, true);
         ui.mt(tc, 14);
-        TextView h = ui.h2(tc, "Catatan harian");
-        ui.mar(h, 0, 0, 0, 8);
+        LinearLayout hr = ui.row(tc);
+        TextView h = ui.h2(hr, "Catatan harian");
+        ui.wt(h, 1);
+        ui.small(hr, "Baris/hal.");
+        final Ui.Select per = ui.select(hr);
+        ui.mar(per, 8, 0, 0, 0);
+        int perPage = st.set().optInt("kasPerPage", 50);
+        if (perPage != 25 && perPage != 50 && perPage != 100 && perPage != 200) perPage = 50;
+        per.options(new String[]{"25", "50", "100", "200"}, new String[]{"25", "50", "100", "200"})
+                .set(String.valueOf(perPage));
+        per.onChange = () -> {
+            Store.put(st.set(), "kasPerPage", Integer.parseInt(per.value()));
+            st.save();
+            page = 0;
+            a.refresh();
+        };
+        ui.mar(hr, 0, 0, 0, 8);
         LinearLayout hs = ui.hscroll(tc, true);
         LinearLayout tbl = ui.col(hs);
         head(tbl, HEAD, W, RIGHT);
 
         double run = st.MT(), tin = 0, tout = 0;
         List<JSONObject> ls = Store.list(st.log());
-        Collections.sort(ls, (x, y) -> Store.str(x, "d").compareTo(Store.str(y, "d")));
-        List<JSONObject> rows = new ArrayList<>();
-        List<Double> sisa = new ArrayList<>();
-        for (JSONObject e : ls) {
+        // log biasanya sudah urut tanggal (append); urutkan hanya kalau memang acak
+        boolean sorted = true;
+        for (int i = 1; i < ls.size(); i++) {
+            if (Store.str(ls.get(i - 1), "d").compareTo(Store.str(ls.get(i), "d")) > 0) {
+                sorted = false;
+                break;
+            }
+        }
+        if (!sorted) Collections.sort(ls, (x, y) -> Store.str(x, "d").compareTo(Store.str(y, "d")));
+        int total = ls.size();
+        int pages = Math.max(1, (total + perPage - 1) / perPage);
+        if (page >= pages) page = pages - 1;
+        if (page < 0) page = 0;
+        // halaman 0 = catatan terbaru; sisa berjalan dihitung dari awal, view hanya sehalaman
+        int hi = total - page * perPage;          // indeks eksklusif dari ujung terbaru
+        int lo = Math.max(0, hi - perPage);
+        double[] sisa = new double[Math.max(0, hi - lo)];
+        for (int k = 0; k < total; k++) {
+            JSONObject e = ls.get(k);
             double i = Store.num(e, "i"), o = Store.num(e, "o");
             tin += i;
             tout += o;
             run += i - o;
-            rows.add(e);
-            sisa.add(run);
+            if (k >= lo && k < hi) sisa[k - lo] = run;
         }
-        for (int k = rows.size() - 1; k >= 0; k--) {
-            final JSONObject e = rows.get(k);
+        for (int k = hi - 1; k >= lo; k--) {
+            final JSONObject e = ls.get(k);
             final String id = Store.str(e, "id");
             LinearLayout row = new LinearLayout(a);
             row.setOrientation(LinearLayout.HORIZONTAL);
-            if ((rows.size() - 1 - k) % 2 == 1) row.setBackgroundColor(Th.alpha(ui.th.ink, 0x08));
+            if ((hi - 1 - k) % 2 == 1) row.setBackgroundColor(Th.alpha(ui.th.ink, 0x08));
             tbl.addView(row, new LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP));
             double i = Store.num(e, "i"), o = Store.num(e, "o");
             tc(row, Store.dm(Store.str(e, "d")), W[0], false, 0);
@@ -109,7 +141,7 @@ public class KasScreen extends Screen {
             tc(row, Store.str(e, "ket") + lcn, W[1], false, 0);
             tc(row, i != 0 ? Store.rp(i) : "", W[2], true, 1);
             tc(row, o != 0 ? Store.rp(o) : "", W[3], true, -1);
-            tc(row, Store.rp(sisa.get(k)), W[4], true, 0);
+            tc(row, Store.rp(sisa[k - lo]), W[4], true, 0);
             Ui.Btn del = ui.btn(row, "✕", Ui.R, v -> {
                 JSONObject en = Store.find(st.log(), id);
                 if (en == null) return;
@@ -122,7 +154,7 @@ public class KasScreen extends Screen {
             ui.size(del, W[5], -2);
             ui.sep(tbl);
         }
-        if (rows.isEmpty()) {
+        if (total == 0) {
             TextView em = ui.note(tbl, "Belum ada catatan.");
             em.setPadding(ui.dp(6), ui.dp(10), ui.dp(6), ui.dp(10));
         }
@@ -135,5 +167,30 @@ public class KasScreen extends Screen {
         tc(ft, Store.rp(tout), W[3], true, -1);
         tc(ft, Store.rp(st.MT() + tin - tout), W[4], true, 0);
         tc(ft, "", W[5], false, 0);
+
+        // navigasi halaman
+        LinearLayout nav = ui.row(tc);
+        ui.mt(nav, 12);
+        Ui.Btn prev = ui.btn(nav, "◀ Sebelumnya", Ui.W, v -> {
+            if (page > 0) {
+                page--;
+                a.refresh();
+            }
+        });
+        prev.padding(10, 8);
+        prev.setEnabled(page > 0);
+        TextView info = ui.small(nav, total == 0 ? "0 catatan"
+                : (page * perPage + 1) + "–" + Math.min(total, (page + 1) * perPage) + " dari " + total
+                + " · hal. " + (page + 1) + "/" + pages);
+        info.setGravity(android.view.Gravity.CENTER);
+        ui.wt(info, 1);
+        Ui.Btn next = ui.btn(nav, "Berikutnya ▶", Ui.W, v -> {
+            if (page < pages - 1) {
+                page++;
+                a.refresh();
+            }
+        });
+        next.padding(10, 8);
+        next.setEnabled(page < pages - 1);
     }
 }

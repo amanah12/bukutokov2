@@ -1491,7 +1491,7 @@ public class Ui {
 
     public Select select(ViewGroup p) {
         Select s = new Select();
-        p.addView(s, new LinearLayout.LayoutParams(MATCH, WRAP));
+        p.addView(s, defLp(p));
         return s;
     }
 

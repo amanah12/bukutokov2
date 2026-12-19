@@ -161,15 +161,19 @@ public class BonScreen extends Screen {
             for (JSONObject e : lg) {
                 final String eid = Store.str(e, "id");
                 boolean u = "u".equals(Store.str(e, "t"));
-                LinearLayout r = ui.row(hist);
+                LinearLayout r = ui.col(hist);
                 r.setPadding(0, ui.dp(6), 0, ui.dp(6));
-                LinearLayout nm = ui.col(r);
-                ui.wt(nm, 1);
                 String k = Store.str(e, "ket");
-                ui.tv(nm, k.isEmpty() ? (u ? "Utang" : "Bayar") : k, 16);
-                ui.note(nm, Store.dm(Store.str(e, "d")) + (u ? " · utang" : " · bayar")).setTextSize(12);
-                ui.money(r, (u ? "+" : "−") + Store.rp(Store.num(e, "n")), 16, u ? -1 : 1);
-                ui.btn(r, "✕", Ui.R, v -> delEntry(eid));
+                ui.tv(r, k.isEmpty() ? (u ? "Utang" : "Bayar") : k, 16);
+                LinearLayout sub = ui.row(r);
+                ui.mt(sub, 2);
+                TextView dt = ui.note(sub, Store.dm(Store.str(e, "d")) + (u ? " · utang" : " · bayar"));
+                dt.setTextSize(12);
+                ui.wt(dt, 1);
+                ui.money(sub, (u ? "+" : "−") + Store.rp(Store.num(e, "n")), 16, u ? -1 : 1);
+                Ui.Btn del = ui.btn(sub, "✕", Ui.R, v -> delEntry(eid));
+                del.padding(10, 4);
+                ui.mar(del, 8, 0, 0, 0);
             }
         };
         fillBon.run();

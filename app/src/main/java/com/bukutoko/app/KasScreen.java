@@ -85,6 +85,7 @@ public class KasScreen extends Screen {
         ui.wt(h, 1);
         ui.small(hr, "Baris/hal.");
         final Ui.Select per = ui.select(hr);
+        ui.size(per, 88, -2);
         ui.mar(per, 8, 0, 0, 0);
         int perPage = st.set().optInt("kasPerPage", 50);
         if (perPage != 25 && perPage != 50 && perPage != 100 && perPage != 200) perPage = 50;
